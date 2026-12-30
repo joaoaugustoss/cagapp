@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#7D4E2D" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="description" content="CagApp — Rastreador de cocô para o casal em Google Material 3, com sequências de dias cagando, dias sem cagar e sincronização via Google Sheets." />
+  <title>CagApp — Rastreador do Casal</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,0..1,0&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="./src/tokens.css" />
+  <link rel="stylesheet" href="./src/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Desktop M3 Navigation Rail -->
+    <aside class="nav-rail" aria-label="Navegação lateral">
+      <div class="brand-badge" aria-hidden="true">💩</div>
+
+      <nav class="rail-destinations">
+        <button type="button" class="nav-dest active" data-tab="hoje" id="rail-tab-hoje" aria-current="page">
+          <span class="nav-dest-pill">
+            <span class="material-symbols-rounded">today</span>
+          </span>
+          <span>Hoje</span>
+        </button>
+
+        <button type="button" class="nav-dest" data-tab="casal" id="rail-tab-casal">
+          <span class="nav-dest-pill">
+            <span class="material-symbols-rounded">favorite</span>
+          </span>
+          <span>Casal</span>
+        </button>
+
+        <button type="button" class="nav-dest" data-tab="historico" id="rail-tab-historico">
+          <span class="nav-dest-pill">
+            <span class="material-symbols-rounded">calendar_month</span>
+          </span>
+          <span>Histórico</span>
+        </button>
+      </nav>
+
+      <div class="rail-footer">
+        <button type="button" class="m3-icon-btn" id="rail-theme-btn" aria-label="Alternar tema claro ou escuro" title="Alternar tema">
+          <span class="material-symbols-rounded" id="rail-theme-icon">dark_mode</span>
+        </button>
+        <button type="button" class="m3-icon-btn" id="rail-settings-btn" aria-label="Abrir configurações e Google Sheets" title="Planilha e Configurações">
+          <span class="material-symbols-rounded">tune</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="app-main-column">
+      <header class="top-app-bar" id="top-app-bar">
+        <div class="brand-lockup">
+          <div class="brand-badge" aria-hidden="true">💩</div>
+          <div class="brand-text">
+            <h1 class="brand-title">CagApp</h1>
+            <p class="brand-subtitle" id="top-bar-subtitle">Rastreador do casal</p>
+          </div>
+        </div>
+
+        <div class="top-bar-actions">
+          <button
+            type="button"
+            class="sync-pill"
+            id="sync-status-btn"
+            data-state="local"
+            aria-label="Status da sincronização com Google Sheets"
+            title="Sincronização Google Sheets"
+          >
+            <span class="sync-dot" aria-hidden="true"></span>
+            <span class="sync-pill-label" id="sync-status-label">Modo local</span>
+          </button>
+
+          <button type="button" class="m3-icon-btn" id="top-theme-btn" aria-label="Alternar tema claro ou escuro" title="Alternar tema">
+            <span class="material-symbols-rounded" id="top-theme-icon">dark_mode</span>
+          </button>
+
+          <button type="button" class="m3-icon-btn" id="top-settings-btn" aria-label="Abrir configurações e planilha" title="Configurações">
+            <span class="material-symbols-rounded">settings</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="sync-progress" id="sync-progress" hidden aria-hidden="true"></div>
+
+      <main class="page-content" id="page-content" aria-live="polite"></main>
+    </div>
+  </div>
+
+  <!-- Mobile M3 Bottom Navigation Bar -->
+  <nav class="mobile-nav-bar" aria-label="Navegação inferior">
+    <button type="button" class="nav-dest active" data-tab="hoje" id="mobile-tab-hoje" aria-current="page">
+      <span class="nav-dest-pill">
+        <span class="material-symbols-rounded">today</span>
+      </span>
+      <span>Hoje</span>
+    </button>
+
+    <button type="button" class="nav-dest" data-tab="casal" id="mobile-tab-casal">
+      <span class="nav-dest-pill">
+        <span class="material-symbols-rounded">favorite</span>
+      </span>
+      <span>Casal</span>
+    </button>
+
+    <button type="button" class="nav-dest" data-tab="historico" id="mobile-tab-historico">
+      <span class="nav-dest-pill">
+        <span class="material-symbols-rounded">calendar_month</span>
+      </span>
+      <span>Histórico</span>
+    </button>
+  </nav>
+
+  <!-- Dialog: Settings & Google Sheets Sync -->
+  <dialog class="m3-dialog" id="settings-dialog" aria-labelledby="settings-dialog-title">
+    <div class="dialog-inner">
+      <div class="dialog-header">
+        <h2 class="dialog-title" id="settings-dialog-title">Configurações &amp; Planilha</h2>
+        <button type="button" class="m3-icon-btn" id="settings-close-x" aria-label="Fechar">
+          <span class="material-symbols-rounded">close</span>
+        </button>
+      </div>
+      <div class="dialog-body" id="settings-dialog-body"></div>
+      <div class="dialog-actions">
+        <button type="button" class="m3-tonal-btn" id="settings-close-btn">Fechar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Dialog: Retroactive / Custom Date Log -->
+  <dialog class="m3-dialog" id="custom-log-dialog" aria-labelledby="custom-log-title">
+    <div class="dialog-inner">
+      <div class="dialog-header">
+        <h2 class="dialog-title" id="custom-log-title">Registrar outro horário</h2>
+        <button type="button" class="m3-icon-btn" id="custom-log-close-x" aria-label="Fechar">
+          <span class="material-symbols-rounded">close</span>
+        </button>
+      </div>
+      <form class="dialog-body" id="custom-log-form">
+        <div class="field-group">
+          <label class="field-label" for="custom-log-person">Quem foi?</label>
+          <select class="m3-input" id="custom-log-person"></select>
+        </div>
+        <div class="field-row-2">
+          <div class="field-group">
+            <label class="field-label" for="custom-log-date">Data</label>
+            <input class="m3-input" type="date" id="custom-log-date" required />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="custom-log-time">Horário</label>
+            <input class="m3-input" type="time" id="custom-log-time" required />
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="custom-log-note">Observação (opcional)</label>
+          <input class="m3-input" type="text" id="custom-log-note" maxlength="80" placeholder="Ex.: café da manhã fez efeito" />
+        </div>
+      </form>
+      <div class="dialog-actions">
+        <button type="button" class="m3-text-btn" id="custom-log-cancel">Cancelar</button>
+        <button type="button" class="m3-filled-btn" id="custom-log-save">
+          <span class="material-symbols-rounded">check</span>
+          Registrar
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Dialog: Delete Confirmation -->
+  <dialog class="m3-dialog" id="confirm-dialog" aria-labelledby="confirm-dialog-title">
+    <div class="dialog-inner">
+      <div class="dialog-header">
+        <h2 class="dialog-title" id="confirm-dialog-title">Remover registro?</h2>
+      </div>
+      <div class="dialog-body">
+        <p class="settings-hint" id="confirm-dialog-body">Essa ação vai recalcular a contagem e as sequências.</p>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="m3-text-btn" id="confirm-cancel-btn">Cancelar</button>
+        <button type="button" class="m3-filled-btn m3-danger-btn" id="confirm-ok-btn">Remover</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- M3 Snackbar -->
+  <div class="m3-snackbar" id="m3-snackbar" role="status" aria-live="polite">
+    <span id="snackbar-text"></span>
+    <button type="button" class="snackbar-action" id="snackbar-action" hidden></button>
+  </div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

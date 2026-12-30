@@ -1,0 +1,33 @@
+{
+  "name": "CagApp",
+  "short_name": "CagApp",
+  "description": "Rastreador de cocô para o casal em Google Material 3 com contagem, última data, sequências e sincronização via Google Sheets.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFF8F5",
+  "theme_color": "#7D4E2D",
+  "lang": "pt-BR",
+  "categories": ["lifestyle", "health", "utilities"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
